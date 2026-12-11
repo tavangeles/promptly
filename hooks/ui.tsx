@@ -241,11 +241,41 @@ const proposalText = (kit: Kit, proposal: string, pieces: Piece[] | undefined) =
   )
 }
 
+// VS Code sizes a spacing step as the terminal does (`sm` is no row at all
+// down) and draws every Button that is not dim as a filled one. So there the
+// rows are `md` apart, and each view has one filled Button, the rest dim.
+const isEditor = (surface: string) => surface === 'vscode'
+
 // The band and the pane: a dim title line above whatever shows under it.
 export async function draw($: EngineInterface, kit: Kit, site: string, surface: string) {
   const { Box, Text, Button } = kit
   const body = await drawBody($, kit, site, surface)
   const inSettings = (await read($, view)) === 'settings'
+
+  // VS Code: the band sits in the editor's own frame, so nothing is indented
+  // again; the name in the Claude accent, and one button at the title's
+  // right, named in a word (the editor draws a Button's label, not a glyph):
+  // Done while settings are open, else a quiet Close.
+  if (isEditor(surface)) {
+    return (
+      <Box flexDirection="column" rowGap="md">
+        <Box justifyContent="space-between" alignItems="center" columnGap="lg">
+          <Text>
+            <Text color="claude" weight="semibold">
+              Promptly
+            </Text>
+            <Text dimColor>{inSettings ? ' \u00B7 Settings: click one to change it' : ' \u00B7 Improve your prompt'}</Text>
+          </Text>
+          {inSettings ? (
+            <Button key="settings-done" label="Done" variant="primary" onPress={() => switchView($, site, 'tools')} />
+          ) : (
+            <Button key="close" label="Close" dimColor onPress={() => closeBand($)} />
+          )}
+        </Box>
+        {body}
+      </Box>
+    )
+  }
 
   // rowGap: no row on the terminal (sm is 0 down there), a gap in the apps,
   // where the title otherwise sits on the buttons.
@@ -277,17 +307,21 @@ async function drawBody($: EngineInterface, kit: Kit, site: string, surface: str
   const isAuto = await read($, auto)
   const shown = await read($, view)
   const s = await read($, settings)
+  const editor = isEditor(surface)
+  const pad = editor ? 0 : 'md'
+  const gap = editor ? 'md' : 'sm'
 
   // Spacing is in step names, which each surface sizes its own way: `sm`
   // inside a cluster, `lg` between clusters. Down, `sm` costs the terminal no
   // row. Every phase starts `md` in, where the prompt's text starts after its
-  // `❯ ` on the terminal, so the band and the prompt line up.
+  // `❯ ` on the terminal, so the band and the prompt line up. VS Code (see
+  // isEditor) starts at its frame's edge, with `md` between rows.
   //
   // While it runs: the platform's own progress with no end known, a spinner
   // on the terminal, its label read out by a screen reader.
   if (now.phase === 'working') {
     return (
-      <Box paddingLeft="md" columnGap="lg" alignItems="center">
+      <Box paddingLeft={pad} columnGap="lg" alignItems="center">
         <Progress label={now.note} />
         {now.note === ASKING ? (
           <Text dimColor>Answer in the dialog below</Text>
@@ -295,6 +329,7 @@ async function drawBody($: EngineInterface, kit: Kit, site: string, surface: str
           <Button
             key="cancel"
             label={now.note === CHECKING ? 'Skip check (send as typed)' : 'Cancel'}
+            dimColor={editor}
             onPress={() => run.stop.abort()}
           />
         )}
@@ -312,7 +347,7 @@ async function drawBody($: EngineInterface, kit: Kit, site: string, surface: str
     const pieces = piecesOf(now.draft, now.proposal)
 
     return (
-      <Box paddingLeft="md" flexDirection="column" rowGap="sm">
+      <Box paddingLeft={pad} flexDirection="column" rowGap={gap}>
         <Text dimColor>
           {IMPROVE.done} (your draft is unchanged below{pieces ? '; added words underlined' : ''})
         </Text>
@@ -321,12 +356,13 @@ async function drawBody($: EngineInterface, kit: Kit, site: string, surface: str
         {now.inDialog ? (
           <Text dimColor>Choose in the dialog below.</Text>
         ) : (
-          <Box columnGap="sm" flexWrap="wrap" alignItems="center">
+          <Box columnGap="sm" rowGap={gap} flexWrap="wrap" alignItems="center">
             {REVIEW_KEYS.map((key, i) => (
               <Button
                 key={key}
                 label={REVIEW_LABELS[i]}
                 variant={i === (keys ? chosen : 0) ? 'primary' : undefined}
+                dimColor={editor && i !== 0}
                 autoFocus={i === 0 ? true : undefined}
                 onPress={() => reviewPress($, i)}
               />
@@ -342,14 +378,14 @@ async function drawBody($: EngineInterface, kit: Kit, site: string, surface: str
   // box with them, and Enter sends the rewrite in its place.
   if (now.phase === 'armed') {
     return (
-      <Box paddingLeft="md" flexDirection="column" rowGap="sm">
+      <Box paddingLeft={pad} flexDirection="column" rowGap={gap}>
         <Text dimColor>Enter sends this in place of your draft; its images and pastes go with it.</Text>
         <Box paddingLeft="md">
           <Text>{now.proposal}</Text>
         </Box>
-        <Box columnGap="sm" flexWrap="wrap" alignItems="center">
-          <Button key="disarm" label="Back" onPress={() => disarm($)} />
-          <Button key="discard" label="Discard" onPress={() => update($, status, () => IDLE)} />
+        <Box columnGap="sm" rowGap={gap} flexWrap="wrap" alignItems="center">
+          <Button key="disarm" label="Back" variant={editor ? 'primary' : undefined} onPress={() => disarm($)} />
+          <Button key="discard" label="Discard" dimColor={editor} onPress={() => update($, status, () => IDLE)} />
           {surface === 'terminal' && <Text dimColor>{'  esc goes back'}</Text>}
         </Box>
       </Box>
@@ -360,6 +396,23 @@ async function drawBody($: EngineInterface, kit: Kit, site: string, surface: str
   // arrow keys work wherever the keyboard is: up and down move the highlight
   // (❯ and the accent), left and right change its value. A press or click
   // moves a setting to its next value too. Esc or Done goes back. Every change is kept at once.
+  if (shown === 'settings' && editor) {
+    // VS Code: the settings side by side, wrapping, each a quiet button with
+    // its value on it; Done and the hint are in the title row (draw).
+    return (
+      <Box columnGap="sm" rowGap="md" flexWrap="wrap" alignItems="center">
+        {SETTINGS.map((def, i) => (
+          <Button
+            key={settingKey(i)}
+            label={`${def.label}: ${textOf(def, s)}`}
+            dimColor
+            onPress={() => changeSetting($, now => cycle(def, now))}
+          />
+        ))}
+      </Box>
+    )
+  }
+
   if (shown === 'settings') {
     // The arrow keys and their highlight are the terminal's alone (the apps
     // raise no ui.key): there, the ❯ marks the highlighted setting and the
@@ -406,8 +459,8 @@ async function drawBody($: EngineInterface, kit: Kit, site: string, surface: str
   // drawn as primary, and where the focus starts, so ctrl+x tab then Enter
   // runs it. No letter shortcuts: a click, or the focus and Enter.
   return (
-    <Box paddingX="md" justifyContent="space-between" columnGap="lg" rowGap="sm" flexWrap="wrap" alignItems="center">
-      <Box columnGap="sm" rowGap="sm" flexWrap="wrap" alignItems="center">
+    <Box paddingX={pad} justifyContent="space-between" columnGap="lg" rowGap={gap} flexWrap="wrap" alignItems="center">
+      <Box columnGap="sm" rowGap={gap} flexWrap="wrap" alignItems="center">
         <Button
           key={IMPROVE.id}
           label={IMPROVE.button}
