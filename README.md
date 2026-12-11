@@ -22,7 +22,17 @@ It filled the gap from the conversation, not from a guess. When the conversation
 
 ## Install
 
-You need a version of Claude Code that supports mods.
+You need Claude Code 2.1.275 or later (`claude --version` shows yours). In Claude Code, type:
+
+```
+/plugin install prompt-tools --marketplace tavangeles/promptly
+```
+
+Then restart Claude Code. The mod is listed as `prompt-tools`, its internal id. To get a newer version later, run `claude plugin update prompt-tools@promptly`.
+
+### From a clone
+
+To change the code, load the mod from a folder instead. Use one way or the other, not both.
 
 1. Clone the repo:
 
@@ -128,7 +138,7 @@ The masking is a safety net, not a guarantee: it does not catch names, addresses
 
 **Does it work on mobile?** Yes, through commands. The mobile app draws no toolbar, so use `/improve <rough prompt>`, which shows the rewrite as a card (**Send it**, **Edit first**, **Refine**, **Discard**), or `/improve on` for auto mode.
 
-**A rewrite failed. Why?** The toolbar says: a timeout, an API error, or you pressed **Cancel**.
+**A rewrite failed. Why?** A brief note (a toast) says: a timeout or an API error. Your draft stays as it was.
 
 ## Details
 

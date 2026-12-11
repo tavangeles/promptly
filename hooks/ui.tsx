@@ -13,7 +13,7 @@ const hidden = atom({ plugin: 'prompt-tools', key: 'hidden' } as const, false)
 const pick = atom({ plugin: 'prompt-tools', key: 'pick' } as const, 0)
 const selected = atom({ plugin: 'prompt-tools', key: 'selected' } as const, 0)
 const settings = atom({ plugin: 'prompt-tools', key: 'settings' } as const, DEFAULTS, { shape: 'settings-3' })
-const status = atom({ plugin: 'prompt-tools', key: 'status' } as const, IDLE, { shape: 'status-5' })
+const status = atom({ plugin: 'prompt-tools', key: 'status' } as const, IDLE, { shape: 'status-6' })
 const view = atom({ plugin: 'prompt-tools', key: 'view' } as const, 'tools' as 'tools' | 'settings')
 
 type Kit = ReturnType<EngineInterface['ui']['resolve']>
@@ -400,7 +400,7 @@ async function drawBody($: EngineInterface, kit: Kit, site: string, surface: str
     )
   }
 
-  // Improve at the left, then what comes and goes (Undo, a failure); Auto
+  // Improve at the left, then Undo while there is one; Auto
   // and Settings at the right end, so they never move. The two sides wrap
   // apart onto two rows when the band is narrow. Improve is the main action:
   // drawn as primary, and where the focus starts, so ctrl+x tab then Enter
@@ -431,11 +431,6 @@ async function drawBody($: EngineInterface, kit: Kit, site: string, surface: str
           ) : undefined}
         </Button>
         {now.phase === 'done' && <Button key="undo" label="Undo" dimColor onPress={() => undo($)} />}
-        {now.phase === 'failed' && (
-          <Text dimColor>
-            {IMPROVE.label} failed: {now.why}
-          </Text>
-        )}
       </Box>
       <Box columnGap="sm" alignItems="center">
         <Button

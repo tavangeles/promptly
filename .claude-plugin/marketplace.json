@@ -1,0 +1,12 @@
+{
+  "name": "promptly",
+  "description": "Promptly: a Claude Code mod that improves your prompt before it's sent",
+  "owner": { "name": "Tav Angeles" },
+  "plugins": [
+    {
+      "name": "prompt-tools",
+      "source": "./",
+      "description": "Promptly: your prompt, improved before it's sent. A toolbar above the prompt, starting with Improve"
+    }
+  ]
+}

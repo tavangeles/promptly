@@ -9,7 +9,7 @@ import { ASKING, CHECKING, IDLE, run } from './state'
 
 // Auto mode: a message on its way in is looked at first, and a vague one is
 // offered back rewritten, in the engine's question dialog.
-const status = atom({ plugin: 'prompt-tools', key: 'status' } as const, IDLE, { shape: 'status-5' })
+const status = atom({ plugin: 'prompt-tools', key: 'status' } as const, IDLE, { shape: 'status-6' })
 const toldStrict = atom({ plugin: 'prompt-tools', key: 'toldStrict' } as const, false)
 
 // What the person did with auto mode's last offers. When they mostly send
@@ -132,7 +132,7 @@ async function autoCheck(
   if (!('prompt' in reply)) {
     await update($, status, () => IDLE)
 
-    $.ui.log(
+    $.ui.toast(
       'clear' in reply || ('why' in reply && reply.why === 'cancelled')
         ? `${label}: checked, sent as you typed it.`
         : `${label}: the check failed (${'why' in reply ? reply.why : 'no rewrite came back'}), sent as you typed it.`,

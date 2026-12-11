@@ -6,7 +6,6 @@ export type Status =
   /** Accepted over a draft with an image or paste: the draft stays in the box, and the proposal is sent in its place on Enter. */
   | { phase: 'armed'; draft: string; proposal: string }
   | { phase: 'done' }
-  | { phase: 'failed'; why: string }
 
 /** The person's choices, kept across sessions (hooks/settings.ts lists them). */
 export type PromptSettings = {

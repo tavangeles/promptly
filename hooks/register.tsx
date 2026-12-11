@@ -16,7 +16,7 @@ const before = atom({ plugin: 'prompt-tools', key: 'before' } as const, null as 
 const hidden = atom({ plugin: 'prompt-tools', key: 'hidden' } as const, false)
 const settings = atom({ plugin: 'prompt-tools', key: 'settings' } as const, DEFAULTS, { shape: 'settings-3' })
 const started = atom({ plugin: 'prompt-tools', key: 'started' } as const, false)
-const status = atom({ plugin: 'prompt-tools', key: 'status' } as const, IDLE, { shape: 'status-5' })
+const status = atom({ plugin: 'prompt-tools', key: 'status' } as const, IDLE, { shape: 'status-6' })
 const view = atom({ plugin: 'prompt-tools', key: 'view' } as const, 'tools' as 'tools' | 'settings')
 
 // Promptly's wiring: its commands, auto mode on the way in, and where it is
@@ -127,8 +127,8 @@ export const register: Register = on => {
     return { text: await reviewByDialog($), isTextDisplayOnly: true }
   })
 
-  // A message the person sends: after it there is nothing left to undo, no
-  // failure to show, and the band goes back to its toolbar. An armed rewrite
+  // A message the person sends: after it there is nothing left to undo, and
+  // the band goes back to its toolbar. An armed rewrite
   // goes in its draft's place; otherwise auto mode may look at it. Anything
   // else that comes in as a prompt (a task's notice, another session's
   // message, a plugin's prompt) passes untouched and settles nothing.
@@ -143,7 +143,7 @@ export const register: Register = on => {
     await update($, before, () => null)
     // A slash command leaves an armed rewrite armed: it is for the draft still in the box.
     await update($, status, (s): Status =>
-      s.phase === 'done' || s.phase === 'failed' || (s.phase === 'armed' && !e.command) ? IDLE : s,
+      s.phase === 'done' || (s.phase === 'armed' && !e.command) ? IDLE : s,
     )
     await update($, view, () => 'tools')
 
@@ -172,7 +172,7 @@ export const register: Register = on => {
         out = await improveOnSubmit($, e.text, (e.attachments?.length ?? 0) > 0)
       } catch (error) {
         await update($, status, () => IDLE)
-        $.ui.log(
+        $.ui.toast(
           `Auto improve: the check failed${error instanceof Error && error.message ? ` (${error.message.slice(0, 120)})` : ''}, sent as you typed it.`,
         )
         out = null

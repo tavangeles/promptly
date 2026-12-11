@@ -12,7 +12,7 @@ import { DEFAULTS } from './settings'
 const before = atom({ plugin: 'prompt-tools', key: 'before' } as const, null as string | null)
 const pick = atom({ plugin: 'prompt-tools', key: 'pick' } as const, 0)
 const settings = atom({ plugin: 'prompt-tools', key: 'settings' } as const, DEFAULTS, { shape: 'settings-3' })
-const status = atom({ plugin: 'prompt-tools', key: 'status' } as const, IDLE, { shape: 'status-5' })
+const status = atom({ plugin: 'prompt-tools', key: 'status' } as const, IDLE, { shape: 'status-6' })
 
 export const working = (note: string): Status => ({ phase: 'working', note })
 
@@ -57,7 +57,9 @@ export async function backInBox($: EngineInterface, text: string) {
     })
   }
 
-  $.ui.log(`The prompt box would not take your text back. Here it is to copy:\n\n${text}`)
+  // The error is a toast; the text itself goes into the chat, where it stays to copy.
+  $.ui.toast('The prompt box would not take your text back: it is in the chat to copy.')
+  $.ui.log(`Your text, to copy:\n\n${text}`)
 }
 
 async function askWithEmptyBox<T>($: EngineInterface, ask: () => Promise<T>): Promise<T> {
@@ -155,13 +157,20 @@ export async function settle(
     return `${IMPROVE.done} is above the prompt box: Accept, Refine or Discard.`
   }
 
+  // A failure is a toast, and the band goes back to its toolbar.
   const why = 'why' in reply ? reply.why : 'no rewrite came back'
-  await update($, status, (): Status => (why === 'cancelled' ? IDLE : { phase: 'failed', why }))
+  await update($, status, () => IDLE)
 
-  return `${IMPROVE.label}: ${why}.`
+  if (why === 'cancelled') {
+    return 'Cancelled.'
+  }
+
+  $.ui.toast(`${IMPROVE.label} failed: ${why}.`)
+
+  return `${IMPROVE.label} failed: ${why}.`
 }
 
-// A run that throws ends as a failure the band shows, never as a band left on "working".
+// A run that throws ends as a failure said in a toast, never as a band left on "working".
 const broke = (error: unknown) =>
   `it stopped on an error${error instanceof Error && error.message ? ` (${error.message.slice(0, 120)})` : ''}`
 
@@ -278,12 +287,11 @@ export async function refine($: EngineInterface, given?: string, isWithin = fals
       'plain',
       stop,
     )
-    const text = await settle($, now.draft, reply, kept, now.inDialog, fromDraft)
+    await settle($, now.draft, reply, kept, now.inDialog, fromDraft)
 
-    // A refine that fails keeps the proposal it started from, and says why.
+    // A refine that fails keeps the proposal it started from; settle said why.
     if ((await read($, status)).phase !== 'review') {
       await update($, status, () => now)
-      $.ui.toast(text)
     }
   } catch (error) {
     // The proposal it started from stays up.
@@ -406,7 +414,7 @@ export async function reviewByDialog($: EngineInterface) {
     const now = await read($, status)
 
     if (now.phase !== 'review') {
-      return now.phase === 'failed' ? `${IMPROVE.label}: ${now.why}.` : 'Cancelled.'
+      return 'Cancelled.'
     }
 
     const canSend = !MENTION.test(now.proposal) && !CHIP.test(now.proposal)
