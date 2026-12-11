@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="398" viewBox="0 0 880 398" role="img" aria-labelledby="t d" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="13.3">
+<title id="t">Promptly in the Claude Code terminal</title>
+<desc id="d">Two steps. First, the Promptly toolbar above the prompt box with an Improve my prompt button, and a rough draft typed below it. Second, the rewritten prompt shown above the draft with the added words underlined, and Accept, Refine and Discard buttons.</desc>
+<g transform="translate(0,0)">
+<rect x="0.5" y="0.5" width="879" height="145" rx="10" fill="#1b1b1f" stroke="#3a3a42"/>
+<rect x="0.5" y="0.5" width="879" height="30" rx="10" fill="#2a2a30"/><rect x="0.5" y="20" width="879" height="11" fill="#2a2a30"/>
+<circle cx="18" cy="15.5" r="5" fill="#ff5f57"/><circle cx="36" cy="15.5" r="5" fill="#febc2e"/><circle cx="54" cy="15.5" r="5" fill="#28c840"/>
+<text x="440.0" y="20" text-anchor="middle" fill="#8b8b93" font-size="12" font-family="-apple-system,Segoe UI,Helvetica,Arial,sans-serif">1. Type a rough prompt and press Improve my prompt</text>
+<text x="16.0" y="56" fill="#8b8b93" xml:space="preserve" textLength="240.0" lengthAdjust="spacingAndGlyphs">Promptly - Improve your prompt</text>
+<text x="256.0" y="56" fill="#d6d6d6" xml:space="preserve" textLength="600.0" lengthAdjust="spacingAndGlyphs">                                                                           </text>
+<text x="856.0" y="56" fill="#8b8b93" xml:space="preserve" textLength="8.0" lengthAdjust="spacingAndGlyphs">✕</text>
+<text x="16.0" y="78" fill="#8b8b93" xml:space="preserve" textLength="16.0" lengthAdjust="spacingAndGlyphs">[ </text>
+<text x="32.0" y="78" fill="#d97757" font-weight="700" xml:space="preserve" textLength="168.0" lengthAdjust="spacingAndGlyphs">✻ Improve my prompt ✻</text>
+<text x="200.0" y="78" fill="#8b8b93" xml:space="preserve" textLength="16.0" lengthAdjust="spacingAndGlyphs"> ]</text>
+<text x="216.0" y="78" fill="#d6d6d6" xml:space="preserve" textLength="496.0" lengthAdjust="spacingAndGlyphs">                                                              </text>
+<text x="712.0" y="78" fill="#8b8b93" xml:space="preserve" textLength="104.0" lengthAdjust="spacingAndGlyphs">[ Auto: off ]</text>
+<text x="816.0" y="78" fill="#d6d6d6" xml:space="preserve" textLength="8.0" lengthAdjust="spacingAndGlyphs"> </text>
+<text x="824.0" y="78" fill="#8b8b93" xml:space="preserve" textLength="40.0" lengthAdjust="spacingAndGlyphs">[ ⚙ ]</text>
+<text x="16.0" y="100" fill="#d6d6d6" xml:space="preserve" textLength="0.0" lengthAdjust="spacingAndGlyphs"></text>
+<text x="16.0" y="122" fill="#8b8b93" xml:space="preserve" textLength="16.0" lengthAdjust="spacingAndGlyphs">❯ </text>
+<text x="32.0" y="122" fill="#d6d6d6" xml:space="preserve" textLength="352.0" lengthAdjust="spacingAndGlyphs">its totally broken on mobile, fix everything</text>
+</g>
+<g transform="translate(0,164)">
+<rect x="0.5" y="0.5" width="879" height="233" rx="10" fill="#1b1b1f" stroke="#3a3a42"/>
+<rect x="0.5" y="0.5" width="879" height="30" rx="10" fill="#2a2a30"/><rect x="0.5" y="20" width="879" height="11" fill="#2a2a30"/>
+<circle cx="18" cy="15.5" r="5" fill="#ff5f57"/><circle cx="36" cy="15.5" r="5" fill="#febc2e"/><circle cx="54" cy="15.5" r="5" fill="#28c840"/>
+<text x="440.0" y="20" text-anchor="middle" fill="#8b8b93" font-size="12" font-family="-apple-system,Segoe UI,Helvetica,Arial,sans-serif">2. Review the rewrite: Accept, Refine or Discard</text>
+<text x="16.0" y="56" fill="#8b8b93" xml:space="preserve" textLength="240.0" lengthAdjust="spacingAndGlyphs">Promptly - Improve your prompt</text>
+<text x="256.0" y="56" fill="#d6d6d6" xml:space="preserve" textLength="600.0" lengthAdjust="spacingAndGlyphs">                                                                           </text>
+<text x="856.0" y="56" fill="#8b8b93" xml:space="preserve" textLength="8.0" lengthAdjust="spacingAndGlyphs">✕</text>
+<text x="16.0" y="78" fill="#8b8b93" xml:space="preserve" textLength="568.0" lengthAdjust="spacingAndGlyphs">Improved prompt (your draft is unchanged below; added words underlined)</text>
+<text x="16.0" y="100" fill="#8b8b93" xml:space="preserve" textLength="592.0" lengthAdjust="spacingAndGlyphs">What changed: named the page, the breakpoint and the overlap from the chat</text>
+<text x="16.0" y="122" fill="#d6d6d6" xml:space="preserve" textLength="96.0" lengthAdjust="spacingAndGlyphs">  On mobile </text>
+<text x="112.0" y="122" fill="#d97757" text-decoration="underline" xml:space="preserve" textLength="584.0" lengthAdjust="spacingAndGlyphs">(below 750px), the colour swatches on the product page overlap the price.</text>
+<text x="16.0" y="144" fill="#d6d6d6" xml:space="preserve" textLength="48.0" lengthAdjust="spacingAndGlyphs">  Fix </text>
+<text x="64.0" y="144" fill="#d97757" text-decoration="underline" xml:space="preserve" textLength="96.0" lengthAdjust="spacingAndGlyphs">the overlap.</text>
+<rect x="13.0" y="151" width="70.0" height="20" rx="3" fill="#d97757"/>
+<text x="16.0" y="166" fill="#1b1b1f" font-weight="700" xml:space="preserve" textLength="64.0" lengthAdjust="spacingAndGlyphs"> Accept </text>
+<text x="80.0" y="166" fill="#8b8b93" xml:space="preserve" textLength="200.0" lengthAdjust="spacingAndGlyphs">  [ Refine ]  [ Discard ]</text>
+<text x="280.0" y="166" fill="#8b8b93" xml:space="preserve" textLength="288.0" lengthAdjust="spacingAndGlyphs">    ←→ choose · enter · esc discards</text>
+<text x="16.0" y="188" fill="#d6d6d6" xml:space="preserve" textLength="0.0" lengthAdjust="spacingAndGlyphs"></text>
+<text x="16.0" y="210" fill="#8b8b93" xml:space="preserve" textLength="16.0" lengthAdjust="spacingAndGlyphs">❯ </text>
+<text x="32.0" y="210" fill="#d6d6d6" xml:space="preserve" textLength="352.0" lengthAdjust="spacingAndGlyphs">its totally broken on mobile, fix everything</text>
+</g>
+</svg>
