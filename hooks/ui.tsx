@@ -62,6 +62,8 @@ async function arrowInSettings($: EngineInterface, key: string, band: string | u
   }
 }
 
+const SPARKED = `\u273B ${IMPROVE.button} \u273B`
+
 // The suggestion's buttons, in order: the arrow keys walk them, Enter presses
 // the highlighted one, Esc discards.
 const REVIEW_KEYS = ['accept', 'refine', 'discard'] as const
@@ -244,7 +246,12 @@ const proposalText = (kit: Kit, proposal: string, pieces: Piece[] | undefined) =
 // VS Code sizes a spacing step as the terminal does (`sm` is no row at all
 // down) and draws every Button that is not dim as a filled one. So there the
 // rows are `md` apart, and each view has one filled Button, the rest dim.
-const isEditor = (surface: string) => surface === 'vscode'
+const isEditor = (surface: string) => surface === 'vscode' || surface === 'desktop'
+
+// The desktop app gets the same views, on its own spacing scale: there `sm`
+// is already a gap, the band keeps its `md` indent, and a Button is always
+// the app's native one, so Improve is its primary Button, not the orange Box.
+const inCells = (surface: string) => surface === 'vscode'
 
 // The band and the pane: a dim title line above whatever shows under it.
 export async function draw($: EngineInterface, kit: Kit, site: string, surface: string) {
@@ -258,8 +265,8 @@ export async function draw($: EngineInterface, kit: Kit, site: string, surface: 
   // Done while settings are open, else a quiet Close.
   if (isEditor(surface)) {
     return (
-      <Box flexDirection="column" rowGap="md">
-        <Box justifyContent="space-between" alignItems="center" columnGap="lg">
+      <Box flexDirection="column" rowGap={inCells(surface) ? 'md' : 'sm'}>
+        <Box paddingX={inCells(surface) ? 0 : 'md'} justifyContent="space-between" alignItems="center" columnGap="lg">
           <Text>
             <Text color="claude" weight="semibold">
               Promptly
@@ -308,8 +315,9 @@ async function drawBody($: EngineInterface, kit: Kit, site: string, surface: str
   const shown = await read($, view)
   const s = await read($, settings)
   const editor = isEditor(surface)
-  const pad = editor ? 0 : 'md'
-  const gap = editor ? 'md' : 'sm'
+  const cells = inCells(surface)
+  const pad = cells ? 0 : 'md'
+  const gap = cells ? 'md' : 'sm'
 
   // Spacing is in step names, which each surface sizes its own way: `sm`
   // inside a cluster, `lg` between clusters. Down, `sm` costs the terminal no
@@ -400,7 +408,7 @@ async function drawBody($: EngineInterface, kit: Kit, site: string, surface: str
     // VS Code: the settings side by side, wrapping, each a quiet button with
     // its value on it; Done and the hint are in the title row (draw).
     return (
-      <Box columnGap="sm" rowGap="md" flexWrap="wrap" alignItems="center">
+      <Box paddingX={pad} columnGap="sm" rowGap={gap} flexWrap="wrap" alignItems="center">
         {SETTINGS.map((def, i) => (
           <Button
             key={settingKey(i)}
@@ -453,6 +461,13 @@ async function drawBody($: EngineInterface, kit: Kit, site: string, surface: str
     )
   }
 
+  // Not awaited: a press must answer at once (the engine gives up on it
+  // after 10 s), and the band shows the run's progress.
+  const improvePress = async () => {
+    const draft = (await $.prompt.read()).text
+    void propose($, draft)
+  }
+
   // Improve at the left, then Undo while there is one; Auto
   // and Settings at the right end, so they never move. The two sides wrap
   // apart onto two rows when the band is narrow. Improve is the main action:
@@ -461,28 +476,36 @@ async function drawBody($: EngineInterface, kit: Kit, site: string, surface: str
   return (
     <Box paddingX={pad} justifyContent="space-between" columnGap="lg" rowGap={gap} flexWrap="wrap" alignItems="center">
       <Box columnGap="sm" rowGap={gap} flexWrap="wrap" alignItems="center">
-        <Button
-          key={IMPROVE.id}
-          label={IMPROVE.button}
-          variant={surface !== 'terminal' ? 'primary' : undefined}
-          autoFocus
-          onPress={async () => {
-            // Not awaited: a press must answer at once (the engine gives up
-            // on it after 10 s), and the band shows the run's progress.
-            const draft = (await $.prompt.read()).text
-            void propose($, draft)
-          }}
-        >
-          {/* On the terminal, its text between Claude's sparks, in the
-              theme's Claude accent, not drawn as primary too, whose accent
-              would tint its brackets another colour. The button's name is
-              the text alone either way. */}
-          {surface === 'terminal' ? (
-            <Text color="claude" bold>
-              {`✻ ${IMPROVE.button} ✻`}
-            </Text>
-          ) : undefined}
-        </Button>
+        {cells ? (
+          // VS Code: Claude's orange, with its sparks, as on the terminal. A
+          // Button there takes no colour of its own, so it is drawn without
+          // chrome on a Box in the accent; the dark text holds 4.5:1 on it.
+          <Box backgroundColor="claude" paddingX="sm">
+            <Button key={IMPROVE.id} label={SPARKED} plain autoFocus onPress={improvePress}>
+              <Text color="#1a1a1a" weight="semibold">
+                {SPARKED}
+              </Text>
+            </Button>
+          </Box>
+        ) : (
+          <Button
+            key={IMPROVE.id}
+            label={editor ? SPARKED : IMPROVE.button}
+            variant={surface !== 'terminal' ? 'primary' : undefined}
+            autoFocus
+            onPress={improvePress}
+          >
+            {/* On the terminal, its text between Claude's sparks, in the
+                theme's Claude accent, not drawn as primary too, whose accent
+                would tint its brackets another colour. The button's name is
+                the text alone there. */}
+            {surface === 'terminal' ? (
+              <Text color="claude" bold>
+                {SPARKED}
+              </Text>
+            ) : undefined}
+          </Button>
+        )}
         {now.phase === 'done' && <Button key="undo" label="Undo" dimColor onPress={() => undo($)} />}
       </Box>
       <Box columnGap="sm" alignItems="center">
