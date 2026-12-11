@@ -250,7 +250,8 @@ const isEditor = (surface: string) => surface === 'vscode' || surface === 'deskt
 
 // The desktop app gets the same views, on its own spacing scale: there `sm`
 // is already a gap, the band keeps its `md` indent, and a Button is always
-// the app's native one, so Improve is its primary Button, not the orange Box.
+// the app's native one. Neither surface lets a Button take a colour: VS Code
+// draws its own filled Button even for a `plain` one on a coloured Box.
 const inCells = (surface: string) => surface === 'vscode'
 
 // The band and the pane: a dim title line above whatever shows under it.
@@ -476,36 +477,23 @@ async function drawBody($: EngineInterface, kit: Kit, site: string, surface: str
   return (
     <Box paddingX={pad} justifyContent="space-between" columnGap="lg" rowGap={gap} flexWrap="wrap" alignItems="center">
       <Box columnGap="sm" rowGap={gap} flexWrap="wrap" alignItems="center">
-        {cells ? (
-          // VS Code: Claude's orange, with its sparks, as on the terminal. A
-          // Button there takes no colour of its own, so it is drawn without
-          // chrome on a Box in the accent; the dark text holds 4.5:1 on it.
-          <Box backgroundColor="claude" paddingX="sm">
-            <Button key={IMPROVE.id} label={SPARKED} plain autoFocus onPress={improvePress}>
-              <Text color="#1a1a1a" weight="semibold">
-                {SPARKED}
-              </Text>
-            </Button>
-          </Box>
-        ) : (
-          <Button
-            key={IMPROVE.id}
-            label={editor ? SPARKED : IMPROVE.button}
-            variant={surface !== 'terminal' ? 'primary' : undefined}
-            autoFocus
-            onPress={improvePress}
-          >
-            {/* On the terminal, its text between Claude's sparks, in the
-                theme's Claude accent, not drawn as primary too, whose accent
-                would tint its brackets another colour. The button's name is
-                the text alone there. */}
-            {surface === 'terminal' ? (
-              <Text color="claude" bold>
-                {SPARKED}
-              </Text>
-            ) : undefined}
-          </Button>
-        )}
+        <Button
+          key={IMPROVE.id}
+          label={editor ? SPARKED : IMPROVE.button}
+          variant={surface !== 'terminal' ? 'primary' : undefined}
+          autoFocus
+          onPress={improvePress}
+        >
+          {/* On the terminal, its text between Claude's sparks, in the
+              theme's Claude accent, not drawn as primary too, whose accent
+              would tint its brackets another colour. The button's name is
+              the text alone there. */}
+          {surface === 'terminal' ? (
+            <Text color="claude" bold>
+              {SPARKED}
+            </Text>
+          ) : undefined}
+        </Button>
         {now.phase === 'done' && <Button key="undo" label="Undo" dimColor onPress={() => undo($)} />}
       </Box>
       <Box columnGap="sm" alignItems="center">
