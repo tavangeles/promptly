@@ -10,9 +10,10 @@ export const PANE = 'promptly'
 // What the module itself holds: the run in progress (its Cancel, and `busy`,
 // set before any await so a double press starts one run), and the band's id
 // as its drawing last saw it (where the focus mark goes).
-export const run: { stop: AbortController; busy: boolean; band: string | undefined } = {
+export const run: { stop: AbortController; busy: boolean; since: number; band: string | undefined } = {
   stop: new AbortController(),
   busy: false,
+  since: 0,
   band: undefined,
 }
 

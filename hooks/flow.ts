@@ -174,6 +174,10 @@ export async function settle(
 const broke = (error: unknown) =>
   `it stopped on an error${error instanceof Error && error.message ? ` (${error.message.slice(0, 120)})` : ''}`
 
+// How long a run may hold `busy` before the band says "working": a run
+// younger than this is still starting, not stuck.
+const STARTING_MS = 5000
+
 // One run at a time: `busy` is taken before any await, so a double press
 // starts one run, and each run has its own Cancel.
 export function startRun(): AbortController | undefined {
@@ -182,6 +186,7 @@ export function startRun(): AbortController | undefined {
   }
 
   run.busy = true
+  run.since = Date.now()
   run.stop = new AbortController()
 
   return run.stop
@@ -199,12 +204,14 @@ export async function propose($: EngineInterface, draft: string, inDialog = fals
 
   let stop = startRun()
 
-  if (!stop) {
+  if (!stop && Date.now() - run.since > STARTING_MS) {
     // Busy, yet the band shows no run and no suggestion: a run that ended
     // without freeing itself. It is freed here, so Improve is never left dead.
+    // Not a run that has only just started: its band is not up yet, and
+    // freeing it (a double press, or a press as auto mode starts) would run two.
     const phase = (await read($, status)).phase
 
-    if (phase === 'idle' || phase === 'done') {
+    if (run.busy && Date.now() - run.since > STARTING_MS && (phase === 'idle' || phase === 'done')) {
       run.busy = false
       stop = startRun()
     }

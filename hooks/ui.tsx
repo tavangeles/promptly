@@ -240,9 +240,9 @@ const proposalText = (kit: Kit, proposal: string, pieces: Piece[] | undefined) =
 
   return (
     <Text>
-      {pieces.map(piece =>
+      {pieces.map((piece, i) =>
         piece.isNew ? (
-          <Text color="claude" underline>
+          <Text key={`piece-${i}`} color="claude" underline>
             {piece.text}
           </Text>
         ) : (
@@ -446,7 +446,7 @@ async function drawBody($: EngineInterface, kit: Kit, site: string, surface: str
     return (
       <Box paddingLeft="md" flexDirection="column" rowGap="sm">
         {SETTINGS.map((def, i) => (
-          <Box columnGap="sm" alignItems="center">
+          <Box key={def.key} columnGap="sm" alignItems="center">
             {mark(i)}
             <Button
               key={settingKey(i)}

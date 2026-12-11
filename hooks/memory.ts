@@ -129,8 +129,10 @@ const EARLIER_PROMPT_CHARS = 240
 const EARLIER_CHARS = 2400
 const ROW_CHARS = 50_000
 const MASK_CHARS = 2000
-const TAGGED =
-  /<(pasted_content|system-reminder|local-command-[\w-]+|command-[\w-]+|task-notification|bash-[\w-]+)\b[^>]*>[\s\S]*?<\/\1>/g
+const TAGS = 'pasted_content|system-reminder|local-command-[\\w-]+|command-[\\w-]+|task-notification|bash-[\\w-]+'
+const TAGGED = new RegExp(`<(${TAGS})\\b[^>]*>[\\s\\S]*?<\\/\\1>`, 'g')
+// A block the cut below left without its closing tag: all of it, to the end.
+const CUT_OPEN = new RegExp(`<(?:${TAGS})\\b[^>]*>[\\s\\S]*$`)
 
 let earlier: { path: string; text: string } | undefined
 
@@ -153,7 +155,9 @@ const ownWords = (text: string) => {
   // Cut before anything is matched: a row can hold a paste of any size, and
   // the patterns here take far longer than its length on a long unbroken run,
   // which would hold up every plugin's presses meanwhile.
-  const plain = masked(text.slice(0, ROW_CHARS).replace(TAGGED, ' ').replace(/\s+/g, ' ').trim().slice(0, MASK_CHARS))
+  const row = text.slice(0, ROW_CHARS).replace(TAGGED, ' ')
+  const shown = text.length > ROW_CHARS ? row.replace(CUT_OPEN, ' ') : row
+  const plain = masked(shown.replace(/\s+/g, ' ').trim().slice(0, MASK_CHARS))
 
   if (!plain || plain.startsWith('This session is being continued') || plain.startsWith('[Request interrupted')) {
     return ''
