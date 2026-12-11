@@ -88,7 +88,9 @@ const isReplyShape = (data: Record<string, unknown> | undefined) =>
 // and for auto mode; after answers or Refine a rewrite is owed.
 const parseReply = (raw: string, kind: Kind, s: PromptSettings): Reply => {
   const text = raw.trim()
-  const data = asJson(text)
+  const found = asJson(text)
+  // Prose that happens to hold some other object is read as prose.
+  const data = isReplyShape(found) ? found : undefined
 
   if (data) {
     if (data.kind === 'clear' || data.clear === true) {

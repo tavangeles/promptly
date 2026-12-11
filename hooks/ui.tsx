@@ -62,6 +62,9 @@ async function arrowInSettings($: EngineInterface, key: string, band: string | u
   }
 }
 
+// How long the Improve press waits for the prompt box's text.
+const READ_MS = 3000
+
 const SPARKED = `\u273B ${IMPROVE.button} \u273B`
 
 // The suggestion's buttons, in order: the arrow keys walk them, Enter presses
@@ -472,21 +475,29 @@ async function drawBody($: EngineInterface, kit: Kit, site: string, surface: str
     )
   }
 
-  // Not awaited: a press must answer at once (the engine gives up on it
-  // after 10 s), and the band shows the run's progress.
-  const improvePress = async () => {
-    const draft = await $.prompt
-      .read()
-      .then(r => r.text)
-      .catch(() => undefined)
+  // Nothing here is awaited by the press itself, so the button is never held
+  // waiting: a prompt box that does not answer within a few seconds is said
+  // in a toast, and the button can be pressed again.
+  const improvePress = () => {
+    void (async () => {
+      const draft = await Promise.race([
+        $.prompt
+          .read()
+          .then(r => r.text)
+          .catch(() => undefined),
+        new Promise<undefined>(done => {
+          $.clock.after(READ_MS, () => done(undefined))
+        }),
+      ])
 
-    if (draft === undefined) {
-      $.ui.toast('The prompt box could not be read just now: try again.')
+      if (draft === undefined) {
+        $.ui.toast('The prompt box could not be read just now: try again.')
 
-      return
-    }
+        return
+      }
 
-    void propose($, draft)
+      await propose($, draft)
+    })()
   }
 
   // Improve at the left, then Undo while there is one; Auto

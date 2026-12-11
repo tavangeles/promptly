@@ -127,6 +127,8 @@ const EARLIER_SESSIONS = 3
 const EARLIER_PROMPTS = 6
 const EARLIER_PROMPT_CHARS = 240
 const EARLIER_CHARS = 2400
+const ROW_CHARS = 50_000
+const MASK_CHARS = 2000
 const TAGGED =
   /<(pasted_content|system-reminder|local-command-[\w-]+|command-[\w-]+|task-notification|bash-[\w-]+)\b[^>]*>[\s\S]*?<\/\1>/g
 
@@ -148,7 +150,10 @@ const masked = (text: string) =>
 
 /** The person's own words in a transcript row, on one line and masked, or '' when it holds none. */
 const ownWords = (text: string) => {
-  const plain = masked(text.replace(TAGGED, ' ').replace(/\s+/g, ' ').trim())
+  // Cut before anything is matched: a row can hold a paste of any size, and
+  // the patterns here take far longer than its length on a long unbroken run,
+  // which would hold up every plugin's presses meanwhile.
+  const plain = masked(text.slice(0, ROW_CHARS).replace(TAGGED, ' ').replace(/\s+/g, ' ').trim().slice(0, MASK_CHARS))
 
   if (!plain || plain.startsWith('This session is being continued') || plain.startsWith('[Request interrupted')) {
     return ''

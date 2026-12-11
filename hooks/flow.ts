@@ -197,9 +197,22 @@ export async function propose($: EngineInterface, draft: string, inDialog = fals
     return 'Type a prompt first.'
   }
 
-  const stop = startRun()
+  let stop = startRun()
 
   if (!stop) {
+    // Busy, yet the band shows no run and no suggestion: a run that ended
+    // without freeing itself. It is freed here, so Improve is never left dead.
+    const phase = (await read($, status)).phase
+
+    if (phase === 'idle' || phase === 'done') {
+      run.busy = false
+      stop = startRun()
+    }
+  }
+
+  if (!stop) {
+    $.ui.toast('Promptly is already working on a rewrite.')
+
     return 'Already working.'
   }
 

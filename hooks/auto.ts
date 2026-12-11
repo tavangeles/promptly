@@ -114,6 +114,7 @@ async function autoCheck(
   const { texts: [safe = draft], kept } = protect([draft])
   const ask = `<draft>\n${safe}\n</draft>`
   let reply = await complete($, ask, 'auto', stop, isStrict)
+  let hasAnswered = false
 
   if ('questions' in reply) {
     await update($, status, () => working(ASKING))
@@ -126,6 +127,13 @@ async function autoCheck(
 
     await update($, status, () => working(IMPROVE.doing))
     reply = await complete($, withAnswers(ask, answers), 'plain', stop)
+    hasAnswered = true
+  }
+
+  // Cancel after the questions were answered: the button said Cancel, not
+  // "send as typed", so the message is not sent and goes back in the box.
+  if (hasAnswered && 'why' in reply && reply.why === 'cancelled') {
+    return notSent($, draft, hasMedia, label, 'cancelled')
   }
 
   if (!('prompt' in reply)) {
