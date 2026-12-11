@@ -228,7 +228,14 @@ export async function complete(
       r = await alone()
     }
 
-    if (!r.isAnswered && r.reason === 'api-error' && !stop.signal.aborted) {
+    // The plainest form helps only where the request itself was the trouble:
+    // a busy API or a sign-in problem would refuse it just the same.
+    if (
+      !r.isAnswered &&
+      r.reason === 'api-error' &&
+      !['rate_limit', 'overloaded', 'authentication_failed'].includes(r.error) &&
+      !stop.signal.aborted
+    ) {
       r = await alone(true)
     }
   } catch (error) {

@@ -1,6 +1,6 @@
 {
   "name": "prompt-tools",
-  "version": "0.5.3",
+  "version": "0.5.4",
   "description": "Promptly: your prompt, improved before it's sent. A toolbar above the prompt, starting with Improve",
   "license": "MIT",
   "types": "./types/index.d.ts"
