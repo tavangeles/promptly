@@ -41,7 +41,11 @@ export async function projectContext($: EngineInterface): Promise<string> {
   }
 
   const text = await build($)
-  kept = { root, at: Date.now(), text }
+
+  // Nothing built (a read that failed) is not kept: the next call tries again.
+  if (text) {
+    kept = { root, at: Date.now(), text }
+  }
 
   return text
 }

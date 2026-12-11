@@ -59,7 +59,7 @@ async function change($: EngineInterface, fn: (p: Project) => Project) {
 }
 
 export async function rememberStyle($: EngineInterface, wish: string) {
-  const text = wish.trim().slice(0, 200)
+  const text = oneLine(wish)
 
   if (text) {
     await change($, p => ({
@@ -143,7 +143,8 @@ const PRIVATE: [RegExp, string | ((found: string) => string)][] = [
   [/(?<![\w/])\+?\d[\d ().-]{7,}\d(?![\w/])/g, asPhone],
 ]
 
-const masked = (text: string) => PRIVATE.reduce((out, [pattern, word]) => out.replace(pattern, word as string), text)
+const masked = (text: string) =>
+  PRIVATE.reduce((out, [pattern, word]) => (typeof word === 'string' ? out.replace(pattern, word) : out.replace(pattern, word)), text)
 
 /** The person's own words in a transcript row, on one line and masked, or '' when it holds none. */
 const ownWords = (text: string) => {

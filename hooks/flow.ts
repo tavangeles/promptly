@@ -245,7 +245,7 @@ export async function refine($: EngineInterface, given?: string, isWithin = fals
     return
   }
 
-  let wish = given ?? ''
+  let wish = given?.trim() ?? ''
 
   try {
     wish ||= await askWithEmptyBox($, () =>

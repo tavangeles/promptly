@@ -148,7 +148,7 @@ In the terminal:
 
 - **Toolbar:** focus it with ctrl+x tab, move to a button and press Enter.
 - **A suggestion showing:** from the prompt box, **← →** choose Accept, Refine or Discard, **Enter** presses it, **Esc** discards. These keys are Promptly's only while your draft is untouched; once you edit it, they do what they always do. While Claude is working, Esc stops Claude as always. With the toolbar focused, Enter presses the focused button.
-- **Settings open:** **↑ ↓** choose a setting, **← →** change its value, **Enter** on Done or **Esc** closes. From the prompt box these work only while the box is empty.
+- **Settings open:** **↑ ↓** choose a setting, **← →** change its value, **Enter** on Done or **Esc** closes. From the prompt box these work only while the box is empty; Esc closes the settings either way.
 
 ### Images and pastes
 

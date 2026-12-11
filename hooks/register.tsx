@@ -141,9 +141,11 @@ export const register: Register = on => {
 
     const was = await read($, status)
     await update($, before, () => null)
-    // A slash command leaves an armed rewrite armed: it is for the draft still in the box.
+    // A slash command leaves an armed rewrite armed: it is for the draft still
+    // in the box. A suggestion still up for review in the band goes with the
+    // message it was for; one a dialog holds is that dialog's to settle.
     await update($, status, (s): Status =>
-      s.phase === 'done' || (s.phase === 'armed' && !e.command) ? IDLE : s,
+      s.phase === 'done' || ((s.phase === 'armed' || (s.phase === 'review' && !s.inDialog)) && !e.command) ? IDLE : s,
     )
     await update($, view, () => 'tools')
 
@@ -159,7 +161,11 @@ export const register: Register = on => {
       return next(e)
     }
 
-    const isRequest = !e.command && !e.text.trim().startsWith('/') && e.text.trim().split(/\s+/).length >= 3
+    // Three words or more; in a script written without spaces (Chinese,
+    // Japanese, Korean), a handful of characters.
+    const said = e.text.trim()
+    const isLong = /[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]/.test(said) ? said.length >= 6 : said.split(/\s+/).length >= 3
+    const isRequest = !e.command && !said.startsWith('/') && isLong
 
     // Auto mode needs someone to ask: a run with no surface (claude -p, the
     // SDK) has none, and its prompts go as they are.

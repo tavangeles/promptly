@@ -6,7 +6,7 @@ import { marked, type Piece } from './diff'
 import { accept, disarm, propose, refine, undo } from './flow'
 import { IMPROVE } from './improve'
 import { SETTINGS, cycle, textOf, DEFAULTS } from './settings'
-import { ASKING, CHECKING, IDLE, SETTINGS_KEY, run } from './state'
+import { ASKING, CHECKING, IDLE, PANE, SETTINGS_KEY, run } from './state'
 
 const auto = atom({ plugin: 'prompt-tools', key: 'auto' } as const, false)
 const hidden = atom({ plugin: 'prompt-tools', key: 'hidden' } as const, false)
@@ -165,7 +165,7 @@ export async function keyAt($: EngineInterface, e: KeyEvent, component: Site): P
 
   void (e.key === 'escape' || e.key === 'return'
     ? switchView($, site, 'tools')
-    : arrowInSettings($, e.key, component === 'AbovePrompt' ? e.requestId : undefined))
+    : arrowInSettings($, e.key, component !== 'Prompt' ? e.requestId : undefined))
 
   return true
 }
@@ -177,7 +177,7 @@ function keyInReview($: EngineInterface, e: KeyEvent, component: Site) {
       const to = (at + (e.key === 'right' ? 1 : -1) + REVIEW_KEYS.length) % REVIEW_KEYS.length
       await update($, pick, () => to)
 
-      if (component === 'AbovePrompt') {
+      if (component !== 'Prompt') {
         await $.ui.focus({ requestId: e.requestId, key: REVIEW_KEYS[to]! }).catch(() => undefined)
       }
     })()
@@ -203,7 +203,14 @@ function keyInReview($: EngineInterface, e: KeyEvent, component: Site) {
 
 // The ✕: the band goes until /promptly (or a new session). /improve and auto
 // mode go on working; a rewrite in progress or to review still shows.
-async function closeBand($: EngineInterface) {
+async function closeBand($: EngineInterface, site: string) {
+  // In the pane, the ✕ closes the pane; the band is left as it is.
+  if (site === PANE) {
+    await $.ui.close({ id: PANE }).catch(() => undefined)
+
+    return
+  }
+
   await update($, hidden, () => true)
   $.ui.toast('Promptly closed. /promptly brings it back.')
 }
@@ -258,7 +265,10 @@ const inCells = (surface: string) => surface === 'vscode'
 export async function draw($: EngineInterface, kit: Kit, site: string, surface: string) {
   const { Box, Text, Button } = kit
   const body = await drawBody($, kit, site, surface)
-  const inSettings = (await read($, view)) === 'settings'
+  // The settings show only while no run, suggestion or armed rewrite does.
+  const phase = (await read($, status)).phase
+  const inSettings =
+    (await read($, view)) === 'settings' && phase !== 'working' && phase !== 'review' && phase !== 'armed'
 
   // VS Code: the band sits in the editor's own frame, so nothing is indented
   // again; the name in the Claude accent, and one button at the title's
@@ -277,7 +287,7 @@ export async function draw($: EngineInterface, kit: Kit, site: string, surface: 
           {inSettings ? (
             <Button key="settings-done" label="Done" variant="primary" onPress={() => switchView($, site, 'tools')} />
           ) : (
-            <Button key="close" label="Close" dimColor onPress={() => closeBand($)} />
+            <Button key="close" label="Close" dimColor onPress={() => closeBand($, site)} />
           )}
         </Box>
         {body}
@@ -298,7 +308,7 @@ export async function draw($: EngineInterface, kit: Kit, site: string, surface: 
             {'✕'}
           </Button>
         ) : (
-          <Button key="close" label="Close Promptly" dimColor onPress={() => closeBand($)}>
+          <Button key="close" label="Close Promptly" dimColor onPress={() => closeBand($, site)}>
             {'✕'}
           </Button>
         )}
@@ -465,7 +475,17 @@ async function drawBody($: EngineInterface, kit: Kit, site: string, surface: str
   // Not awaited: a press must answer at once (the engine gives up on it
   // after 10 s), and the band shows the run's progress.
   const improvePress = async () => {
-    const draft = (await $.prompt.read()).text
+    const draft = await $.prompt
+      .read()
+      .then(r => r.text)
+      .catch(() => undefined)
+
+    if (draft === undefined) {
+      $.ui.toast('The prompt box could not be read just now: try again.')
+
+      return
+    }
+
     void propose($, draft)
   }
 

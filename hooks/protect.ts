@@ -7,9 +7,10 @@ import { PASTE } from './state'
 // so a link given twice stays twice. One the rewrite dropped is added back at
 // the end, and the caller tells the person. The tags Promptly itself wraps a
 // draft in (<draft>, </draft> and the like) are swapped too, so a draft that
-// holds one cannot close its own wrapper.
+// holds one cannot close its own wrapper. So is a ⟦1⟧ the person typed
+// themselves, which would otherwise be read as a marker on the way back.
 const PROTECTED =
-  /(`{3,})[\s\S]*?\1|<\/?(?:draft|rewrite|feedback|answers|message)>|`[^`\n]+`|\[(?:Image|Pasted text|Pasted|File|Document)\b[^\]\n]*\]|https?:\/\/(?:[^\s<>()[\]{}"']|\([^\s<>()]*\))+|(?<![\w.@])@[\w~][\w~./-]*/gi
+  /(`{3,})[\s\S]*?\1|<\/?(?:draft|rewrite|feedback|answers|message)>|`[^`\n]+`|\[(?:Image|Pasted text|Pasted|File|Document)\b[^\]\n]*\]|https?:\/\/(?:[^\s<>()[\]{}"']|\([^\s<>()]*\))+|(?<![\w.@])@[\w~][\w~./-]*|⟦\d+⟧/gi
 const TRAILING = /[.,;:!?]+$/
 const MARKER = /⟦(\d+)⟧/g
 
@@ -21,7 +22,7 @@ export function protect(texts: string[]): { texts: string[]; kept: Kept } {
   const out = texts.map(text =>
     text.replace(PROTECTED, match => {
       // A link or mention ending a sentence keeps its full stop outside.
-      const tail = /^[`[<]/.test(match) ? '' : (TRAILING.exec(match)?.[0] ?? '')
+      const tail = /^[`[<⟦]/.test(match) ? '' : (TRAILING.exec(match)?.[0] ?? '')
       const item = tail ? match.slice(0, -tail.length) : match
 
       return `⟦${kept.push(item)}⟧${tail}`
@@ -89,7 +90,8 @@ const literal = (text: string) =>
  * placeholders swapped for the pasted text (a prompt on its way in has its
  * pastes expanded). Undefined when what was sent is no longer the armed
  * draft (edited since), or when two pastes sit side by side with nothing
- * between them to tell where one ends: then it is sent as typed.
+ * between them to tell where one ends (or with words between them that a
+ * paste holds too): then it is sent as typed.
  */
 export function swapIn(draft: string, proposal: string, sent: string): string | undefined {
   const pastes = draft.match(PASTE) ?? []
@@ -103,11 +105,23 @@ export function swapIn(draft: string, proposal: string, sent: string): string | 
   if (parts.slice(1, -1).some(part => !literal(part))) {
     return undefined
   }
-  const pattern = new RegExp(`^\\s*${parts.map(literal).join('\\s*([\\s\\S]*?)\\s*')}\\s*$`)
-  const found = pattern.exec(sent.replace(IMAGE, ' '))
+  const between = (capture: string) => new RegExp(`^\\s*${parts.map(literal).join(`\\s*(${capture})\\s*`)}\\s*$`)
+  const plain = sent.replace(IMAGE, ' ')
+  const found = between('[\\s\\S]*?').exec(plain)
 
   if (!found) {
     return undefined
+  }
+
+  // Several pastes: when the text between them also occurs inside one, where
+  // one paste ends cannot be told. The shortest and the longest reading then
+  // differ, and it is sent as typed.
+  if (pastes.length > 1) {
+    const longest = between('[\\s\\S]*').exec(plain)
+
+    if (!longest || pastes.some((_, i) => (longest[i + 1] ?? '').trim() !== (found[i + 1] ?? '').trim())) {
+      return undefined
+    }
   }
 
   const pasted = new Map(pastes.map((one, i) => [one, found[i + 1] ?? '']))

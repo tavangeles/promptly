@@ -77,6 +77,10 @@ const asJson = (text: string): Record<string, unknown> | undefined => {
   return asObject(text) ?? (start >= 0 && end > start ? asObject(text.slice(start, end + 1)) : undefined)
 }
 
+// Whether a JSON object is a reply at all: it names one of the reply's own keys.
+const isReplyShape = (data: Record<string, unknown> | undefined) =>
+  !!data && ('prompt' in data || 'questions' in data || 'kind' in data || 'clear' in data)
+
 // The model's reply read as one of its shapes. The schema holds the reply to
 // one JSON shape; a host that could not use it may send prose, which for a
 // rewrite is taken as the rewritten prompt and for auto mode's check is no
@@ -199,10 +203,16 @@ export async function complete(
       options,
     )
 
-  // A call that brought no rewrite to read, short of the person's Cancel or
-  // the time running out: the next, simpler call is worth making.
+  // A busy API or a sign-in problem: another call would be refused the same.
+  const isBusy = (r: ModelCompleteResult) =>
+    !r.isAnswered && r.reason === 'api-error' && ['rate_limit', 'overloaded', 'authentication_failed'].includes(r.error)
+
+  // A call that brought no rewrite to read, short of the person's Cancel,
+  // the time running out or a busy API: the next, simpler call is worth
+  // making. An answer counts only as JSON in the reply's own shape: prose
+  // that happens to hold some other object ({"port": 3000}) is a miss.
   const isMiss = (r: ModelCompleteResult) =>
-    !stop.signal.aborted && (r.isAnswered ? !asJson(r.text.trim()) : r.reason !== 'aborted')
+    !stop.signal.aborted && (r.isAnswered ? !isReplyShape(asJson(r.text.trim())) : r.reason !== 'aborted' && !isBusy(r))
 
   let r: ModelCompleteResult
 
@@ -230,12 +240,7 @@ export async function complete(
 
     // The plainest form helps only where the request itself was the trouble:
     // a busy API or a sign-in problem would refuse it just the same.
-    if (
-      !r.isAnswered &&
-      r.reason === 'api-error' &&
-      !['rate_limit', 'overloaded', 'authentication_failed'].includes(r.error) &&
-      !stop.signal.aborted
-    ) {
+    if (!r.isAnswered && r.reason === 'api-error' && !isBusy(r) && !stop.signal.aborted) {
       r = await alone(true)
     }
   } catch (error) {
