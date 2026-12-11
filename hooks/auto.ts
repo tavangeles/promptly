@@ -105,9 +105,8 @@ async function autoCheck(
   const look = await gate($, draft, isStrict, stop)
 
   if (look === 'clear' || stop.signal.aborted) {
-    // A passing note, not a line in the chat for every message.
+    // Said nowhere: a message that passes just goes, as if auto mode were off.
     await update($, status, () => IDLE)
-    $.ui.toast(stop.signal.aborted ? `${label}: check skipped, sent as you typed it.` : `${label}: checked, sent as you typed it.`)
 
     return null
   }
@@ -132,11 +131,12 @@ async function autoCheck(
   if (!('prompt' in reply)) {
     await update($, status, () => IDLE)
 
-    $.ui.toast(
-      'clear' in reply || ('why' in reply && reply.why === 'cancelled')
-        ? `${label}: checked, sent as you typed it.`
-        : `${label}: the check failed (${'why' in reply ? reply.why : 'no rewrite came back'}), sent as you typed it.`,
-    )
+    // Only a failure is said; a message found clear, or a check skipped, just goes.
+    if (!('clear' in reply) && !('why' in reply && reply.why === 'cancelled')) {
+      $.ui.toast(
+        `${label}: the check failed (${'why' in reply ? reply.why : 'no rewrite came back'}), sent as you typed it.`,
+      )
+    }
 
     return null
   }

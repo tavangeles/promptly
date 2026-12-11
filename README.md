@@ -75,7 +75,7 @@ Click the buttons, or use the keyboard: see [Keyboard](#keyboard).
 
 ## Auto mode
 
-After `/improve on`, just send messages. A small fast model checks each one first (about a second). Most go on as typed, and a brief note says so. A vague request comes back as a dialog:
+After `/improve on`, just send messages. A small fast model checks each one first (about a second). Most go on as typed, with nothing said: you only see "Checking your prompt" in the toolbar for a moment. A vague request comes back as a dialog:
 
 | Choice | What happens |
 | --- | --- |
